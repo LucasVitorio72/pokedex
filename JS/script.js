@@ -9,11 +9,16 @@ const buttonNext = document.querySelector('.btn-next');
 let searchPokemon = 1;
 
 const fetchPokemon = async (pokemon) => {
-    const APIResponse = await fetch(`https://pokeapi.co/api/v2/pokemon/${pokemon}`);
-     if (APIResponse.status === 200) {
-        const data = await APIResponse.json();
-        return data; 
-     }
+    try {
+        const APIResponse = await fetch(`https://pokeapi.co/api/v2/pokemon/${pokemon}`);
+        if (APIResponse.status === 200) {
+            const data = await APIResponse.json();
+            return data;
+        }
+    } catch (error) {
+        return null;
+    }
+    return null;
 }
 
 const renderPokemon = async (pokemon) => {
@@ -24,22 +29,27 @@ const renderPokemon = async (pokemon) => {
     const data = await fetchPokemon(pokemon);
 
     if (data) {
+        const sprite = data?.sprites?.versions?.['generation-v']?.['black-white']
+            ?.animated?.front_default || data?.sprites?.front_default;
+
+        pokemonImage.style.display = sprite ? 'block' : 'none';
+        if (sprite) {
+            pokemonImage.src = sprite;
+        }
         pokemonName.innerHTML = data.name;
         pokemonNumber.innerHTML = data.id;
-        pokemonImage.src = data['sprites']['versions']['generation-v']['black-white']
-    ['animated']['front_default'];
-    input.value = '';
-    searchPokemon = data.id;
+        input.value = '';
+        searchPokemon = data.id;
     } else {
+        pokemonImage.style.display = 'none';
         pokemonName.innerHTML = 'Not found :c';
         pokemonNumber.innerHTML = '';
-        pokemonImage.style.display = 'none';
     }
 }
 
 form.addEventListener('submit', (event) => {
    event.preventDefault();
-   renderPokemon(input.value.toLowerCase());
+   renderPokemon(input.value.trim().toLowerCase());
 });
 
 buttonPrev.addEventListener('click', () => {
